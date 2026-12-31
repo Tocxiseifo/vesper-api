@@ -54,6 +54,7 @@ Express 5 app ──► routes ──► controllers ──► Mongoose models �
 ```text
 vesper-api/
 ├── index.js                  # App entry: env validation, CORS, DB, HTTP + Socket.IO
+├── scripts/                  # One-time database index migration
 ├── src/
 │   ├── controllers/          # auth, user, post, notification handlers
 │   ├── middleware/           # verifyUser, verifyUserOptional, socket auth
@@ -95,6 +96,16 @@ The API listens on `http://localhost:3300` by default. Start the [Vesper web cli
 On PowerShell, create the env file with `Copy-Item .env.example .env`.
 
 For development with automatic restart: `node --watch index.js`.
+
+### Existing databases: follow-index migration
+
+Databases created before the follow-model fix may still contain old single-field unique indexes (`follower_1` and `following_1`). MongoDB does not remove indexes just because the schema changed, so those indexes must be dropped once or users will only be able to follow one account. With `MONGODB_URL` loaded from `.env`, run:
+
+```bash
+npm run sync:follow-indexes
+```
+
+The script drops only the two legacy indexes and then ensures the compound `(follower, following)` unique index exists. It is safe to run more than once.
 
 ## Environment Variables
 
@@ -170,7 +181,7 @@ Socket.IO uses the default namespace on the API origin. The browser must connect
 ## Engineering Decisions
 
 - **HttpOnly cookie sessions:** tokens are not stored in `localStorage`, reducing exposure to cross-site scripting. The Next.js proxy keeps cookies first-party.
-- **Compound follow index:** uniqueness is enforced on the `(follower, following)` pair rather than on each field separately, so a user can follow multiple accounts and have multiple followers.
+- **Compound follow index:** uniqueness is enforced on the `(follower, following)` pair rather than on each field separately, so a user can follow multiple accounts and have multiple followers. Existing databases need the one-time `npm run sync:follow-indexes` migration described above.
 - **Persisted notifications before emit:** real-time events are a delivery optimization, not the source of truth. The notification list is fetched from MongoDB.
 - **In-memory socket registry:** the `onlineUser` map is simple for a single instance. A multi-instance deployment should replace it with a Socket.IO adapter backed by Redis.
 - **Optional auth middleware:** public post/comment reads work for guests while signed-in users still receive `likedByMe` and related flags.

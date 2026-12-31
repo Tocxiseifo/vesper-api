@@ -4,14 +4,12 @@ const followSchema = new Schema({
     follower:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'user',
-        required:true,
-        unique:true
+        required:true
     },
     following:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'user',
-        required:true,
-        unique:true
+        required:true
     }
 },{timestamps:true})
 

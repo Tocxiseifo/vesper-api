@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
+    "sync:follow-indexes": "node scripts/drop-legacy-follow-indexes.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

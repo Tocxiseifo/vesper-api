@@ -13,12 +13,8 @@ export const initIo = (io) => {
 
         onlineUser.set(userId, socket.id);
 
-        console.log("Connected:", socket.user.username);
-        console.log("Map after set:", [...onlineUser.entries()]);
-
         socket.on("disconnect", () => {
             onlineUser.delete(userId);
-            console.log("Map after delete:", [...onlineUser.entries()]);
         });
     });
 }

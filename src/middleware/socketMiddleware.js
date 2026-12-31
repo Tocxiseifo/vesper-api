@@ -8,13 +8,11 @@ export const verifySocketUser = async (socket , next) => {
         return next(new Error("Authentication failed"))
     }
     
-    // console.log(cookie);
     const cookies = Object.fromEntries(
     headerValue
         .split("; ")
         .map((item) => item.split("="))
     );
-    console.log(cookies);
     const token = cookies.accessToken
     if (!token) {
         socket.user = null
